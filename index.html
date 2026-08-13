@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RING & IRON — Coaching de Gym, Street Lifting y Boxeo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#0a0a0a;
+  --panel:#141412;
+  --panel-2:#1c1b18;
+  --line:#2b2a25;
+  --yellow:#FFC72C;
+  --yellow-deep:#E6A800;
+  --red:#E63946;
+  --green:#3DDC84;
+  --text:#F5F3EC;
+  --muted:#9a988e;
+  --radius:2px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(ellipse 900px 500px at 50% -10%, rgba(255,199,44,.08), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0px, rgba(255,255,255,.012) 1px, transparent 1px, transparent 3px),
+    var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+}
+h1,h2,h3,.display{
+  font-family:'Bebas Neue',sans-serif;
+  letter-spacing:.03em;
+  font-weight:400;
+  color:var(--text);
+}
+.mono{font-family:'JetBrains Mono',monospace;}
+a{color:inherit;}
+button{font-family:'Inter',sans-serif;cursor:pointer;}
+::selection{background:var(--yellow);color:#0a0a0a;}
+
+.hidden{display:none !important;}
+
+/* rope divider — signature element */
+.rope{
+  height:10px;
+  background:
+    repeating-linear-gradient(90deg, var(--yellow) 0 18px, transparent 18px 26px),
+    linear-gradient(180deg, transparent 45%, var(--line) 46%, var(--line) 54%, transparent 55%);
+  opacity:.9;
+  margin:0 0 28px 0;
+}
+.rope.thin{height:6px;margin:18px 0;}
+
+/* ============ LAYOUT SHELLS ============ */
+.screen{min-height:100vh;display:flex;flex-direction:column;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px;width:100%;}
+
+/* corner tag branding */
+.brand{
+  display:flex;align-items:center;gap:10px;
+}
+.brand .tag{
+  background:var(--yellow);color:#0a0a0a;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:22px;letter-spacing:.06em;
+  padding:4px 10px 2px;
+  transform:skew(-8deg);
+}
+.brand .sub{font-size:11px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;}
+
+/* ============ LANDING ============ */
+#view-landing .center{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:40px 20px;
+}
+#view-landing h1{font-size:min(14vw,110px);line-height:.88;margin:0;}
+#view-landing h1 span{color:var(--yellow);}
+#view-landing p.lead{color:var(--muted);max-width:520px;margin:14px 0 40px;font-size:15px;}
+.corner-choices{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;}
+.corner-card{
+  background:var(--panel);border:1px solid var(--line);
+  width:270px;padding:30px 24px;text-align:left;
+  position:relative;overflow:hidden;transition:.15s;
+}
+.corner-card::before{
+  content:attr(data-corner);
+  position:absolute;top:10px;right:14px;
+  font-family:'JetBrains Mono';font-size:11px;color:var(--line);letter-spacing:.1em;
+}
+.corner-card:hover{border-color:var(--yellow);transform:translateY(-3px);}
+.corner-card h3{font-size:34px;margin:6px 0 8px;}
+.corner-card p{color:var(--muted);font-size:13px;margin:0 0 20px;line-height:1.5;}
+.btn{
+  border:none;padding:13px 22px;font-weight:700;font-size:13px;
+  letter-spacing:.06em;text-transform:uppercase;border-radius:var(--radius);
+  transition:.12s;
+}
+.btn-primary{background:var(--yellow);color:#0a0a0a;}
+.btn-primary:hover{background:var(--yellow-deep);}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line);}
+.btn-ghost:hover{border-color:var(--yellow);color:var(--yellow);}
+.btn-block{width:100%;}
+.btn-danger{background:var(--red);color:#fff;}
+.btn-sm{padding:8px 14px;font-size:11px;}
+
+/* ============ FORM ELEMENTS ============ */
+.field{margin-bottom:16px;text-align:left;}
+.field label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+input,select,textarea{
+  width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+  padding:11px 12px;font-family:'Inter';font-size:14px;border-radius:var(--radius);
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--yellow);}
+textarea{resize:vertical;min-height:70px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.check-row{display:flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line);padding:10px 12px;margin-bottom:8px;border-radius:var(--radius);}
+.check-row input{width:auto;}
+.err{color:var(--red);font-size:12px;margin-top:8px;min-height:16px;}
+.note{color:var(--muted);font-size:12px;margin-top:6px;}
+
+/* auth card */
+.auth-shell{flex:1;display:flex;align-items:center;justify-content:center;padding:30px 16px;}
+.card{background:var(--panel);border:1px solid var(--line);padding:34px;width:100%;max-width:420px;}
+.card h2{font-size:32px;margin:0 0 4px;}
+.card .lead{color:var(--muted);font-size:13px;margin-bottom:22px;}
+.linklike{background:none;border:none;color:var(--yellow);text-decoration:underline;font-size:12px;padding:0;}
+
+/* ============ TOP BAR (both dashboards) ============ */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 0;border-bottom:1px solid var(--line);
+}
+.topbar-right{display:flex;align-items:center;gap:14px;}
+.pill{background:var(--panel-2);border:1px solid var(--line);padding:7px 14px;font-size:12px;color:var(--muted);border-radius:20px;}
+.pill b{color:var(--yellow);}
+
+/* ============ CLIENT DASHBOARD ============ */
+.dash-body{flex:1;padding:26px 0 60px;}
+.section-title{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;}
+.section-title h2{font-size:26px;margin:0;}
+.section-title .eyebrow{font-size:11px;color:var(--yellow);letter-spacing:.14em;text-transform:uppercase;}
+
+/* week calendar strip */
+.week-strip{display:flex;align-items:center;gap:8px;margin-bottom:26px;}
+.week-nav{background:var(--panel-2);border:1px solid var(--line);color:var(--text);width:34px;height:34px;font-size:16px;}
+.week-days{display:flex;gap:8px;flex:1;overflow-x:auto;}
+.day-chip{
+  flex:1;min-width:78px;background:var(--panel);border:1px solid var(--line);
+  padding:10px 6px;text-align:center;transition:.12s;position:relative;
+}
+.day-chip .dname{font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+.day-chip .dnum{font-family:'Bebas Neue';font-size:24px;margin-top:2px;}
+.day-chip .ddot{width:5px;height:5px;border-radius:50%;background:var(--yellow);margin:4px auto 0;opacity:0;}
+.day-chip.has-work .ddot{opacity:1;}
+.day-chip.active{border-color:var(--yellow);background:rgba(255,199,44,.08);}
+.day-chip.today .dnum{color:var(--yellow);}
+
+/* progress bars */
+.progress-row{display:flex;flex-direction:column;gap:4px;margin-bottom:16px;}
+.progress-row .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);}
+.progress-track{height:10px;background:var(--panel-2);border:1px solid var(--line);overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--yellow-deep),var(--yellow));transition:width .4s;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:26px;}
+.stat-card{background:var(--panel);border:1px solid var(--line);padding:16px 18px;}
+.stat-card .k{font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+.stat-card .v{font-family:'Bebas Neue';font-size:30px;color:var(--yellow);margin-top:2px;}
+.stat-card .v small{font-family:'Inter';font-size:12px;color:var(--muted);}
+
+/* exercise frame for the day */
+.exercise-frame{background:var(--panel);border:1px solid var(--line);padding:20px;}
+.exercise-card{
+  display:flex;align-items:center;gap:14px;
+  border:1px solid var(--line);background:var(--panel-2);
+  padding:14px 16px;margin-bottom:10px;position:relative;
+}
+.exercise-card.done{border-color:var(--green);opacity:.7;}
+.exercise-card .chk{width:22px;height:22px;flex-shrink:0;accent-color:var(--yellow);cursor:pointer;}
+.exercise-card .info{flex:1;min-width:0;}
+.exercise-card .info .nm{font-weight:700;font-size:15px;}
+.exercise-card .info .meta{font-size:12px;color:var(--muted);margin-top:2px;}
+.exercise-card .type-badge{
+  font-size:9px;letter-spacing:.08em;text-transform:uppercase;
+  padding:2px 7px;border:1px solid var(--yellow);color:var(--yellow);margin-right:8px;
+}
+.timer-btn{
+  background:var(--panel);border:1px solid var(--yellow);color:var(--yellow);
+  width:56px;height:56px;border-radius:50%;font-family:'JetBrains Mono';font-size:13px;
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+}
+.timer-btn.running{background:var(--yellow);color:#0a0a0a;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,199,44,.5);}50%{box-shadow:0 0 0 8px rgba(255,199,44,0);}}
+.empty-state{color:var(--muted);text-align:center;padding:40px 20px;font-size:14px;}
+
+/* ============ ONBOARDING (health questionnaire) ============ */
+.onboard-shell{flex:1;padding:36px 0 60px;}
+.step-track{display:flex;gap:6px;margin-bottom:26px;}
+.step-track .seg{flex:1;height:4px;background:var(--line);}
+.step-track .seg.on{background:var(--yellow);}
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+.opt-box{
+  border:1px solid var(--line);background:var(--panel-2);padding:16px;text-align:center;
+  font-size:13px;font-weight:600;
+}
+.opt-box input{display:none;}
+.opt-box.picked{border-color:var(--yellow);background:rgba(255,199,44,.1);color:var(--yellow);}
+
+/* ============ COACH DASHBOARD ============ */
+.tabs{display:flex;gap:4px;margin:22px 0;border-bottom:1px solid var(--line);}
+.tab-btn{
+  background:none;border:none;color:var(--muted);padding:10px 18px;font-size:13px;
+  font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-bottom:2px solid transparent;
+}
+.tab-btn.active{color:var(--yellow);border-color:var(--yellow);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.two-col{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start;}
+@media(max-width:820px){.two-col{grid-template-columns:1fr;}}
+.list-card{background:var(--panel);border:1px solid var(--line);padding:18px;}
+.list-card h3{font-size:20px;margin:0 0 14px;}
+.client-row,.ex-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 12px;border:1px solid var(--line);background:var(--panel-2);margin-bottom:8px;cursor:pointer;
+}
+.client-row.selected,.ex-row.selected{border-color:var(--yellow);}
+.client-row .nm,.ex-row .nm{font-weight:700;font-size:13px;}
+.client-row .em,.ex-row .meta{font-size:11px;color:var(--muted);}
+.code-box{
+  background:var(--panel-2);border:1px dashed var(--yellow);padding:14px;text-align:center;
+  font-family:'JetBrains Mono';font-size:20px;color:var(--yellow);letter-spacing:.1em;margin-top:10px;
+}
+.group-title{
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow);
+  margin:20px 0 8px;display:flex;align-items:center;gap:8px;
+}
+.group-title::after{content:'';flex:1;height:1px;background:var(--line);}
+.day-select-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px;}
+.day-select-grid button{
+  background:var(--panel-2);border:1px solid var(--line);color:var(--text);padding:8px 2px;font-size:11px;
+}
+.day-select-grid button.on{background:var(--yellow);color:#0a0a0a;border-color:var(--yellow);}
+.assign-list{max-height:280px;overflow-y:auto;}
+.pick-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);margin-bottom:6px;background:var(--panel-2);}
+.pick-row input{width:auto;}
+.muted-x{background:none;border:none;color:var(--muted);font-size:16px;padding:0 6px;}
+.muted-x:hover{color:var(--red);}
+.top-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+
+/* toast / alert overlay */
+#alertOverlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;
+  align-items:center;justify-content:center;z-index:999;text-align:center;flex-direction:column;
+}
+#alertOverlay h2{font-size:56px;color:var(--yellow);margin:0 0 10px;}
+#alertOverlay p{color:var(--muted);margin-bottom:24px;}
+
+.toast{
+  position:fixed;bottom:20px;right:20px;background:var(--panel);border:1px solid var(--yellow);
+  padding:12px 18px;font-size:13px;z-index:998;display:none;
+}
+footer.foot{padding:20px 0;color:var(--line);text-align:center;font-size:11px;}
+</style>
+</head>
+<body>
+
+<audio id="beepAudio" preload="auto"></audio>
+<div id="alertOverlay">
+  <h2>⏱ ¡TIEMPO!</h2>
+  <p id="alertText">Prepárate para el siguiente ejercicio</p>
+  <button class="btn btn-primary" onclick="closeAlert()">Continuar</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- ============ LANDING ============ -->
+<div class="screen" id="view-landing">
+  <div class="wrap topbar">
+    <div class="brand"><span class="tag">RING&IRON</span><span class="sub">Gym · Street Lifting · Boxeo</span></div>
+  </div>
+  <div class="center">
+    <h1>ENTRENA<br><span>SIN EXCUSAS</span></h1>
+    <p class="lead">Plataforma de seguimiento para coach y atleta. Programación de ejercicios, medidas corporales, cuestionario de salud y progreso semanal, todo en un mismo cuadrilátero.</p>
+    <div class="corner-choices">
+      <div class="corner-card" data-corner="ROJO">
+        <h3>Soy Cliente</h3>
+        <p>Accede con el correo y el código que te dio tu coach para ver tu plan y registrar tu progreso.</p>
+        <button class="btn btn-primary btn-block" onclick="go('view-client-auth')">Entrar como cliente</button>
+      </div>
+      <div class="corner-card" data-corner="AZUL">
+        <h3>Soy Coach</h3>
+        <p>Gestiona clientes, arma la librería de ejercicios y programa el calendario de entrenamiento.</p>
+        <button class="btn btn-ghost btn-block" onclick="go('view-coach-login')">Entrar como coach</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CLIENT AUTH ============ -->
+<div class="screen hidden" id="view-client-auth">
+  <div class="wrap topbar">
+    <div class="brand"><span class="tag">RING&IRON</span></div>
+    <button class="btn btn-ghost btn-sm" onclick="go('view-landing')">← Volver</button>
+  </div>
+  <div class="auth-shell">
+    <div class="card">
+      <h2>Acceso Cliente</h2>
+      <p class="lead">Usa el correo y el código de acceso que te entregó tu coach.</p>
+      <div class="field"><label>Correo</label><input id="ca-email" type="email" placeholder="tucorreo@ejemplo.com"></div>
+      <div class="field"><label>Código de acceso</label><input id="ca-code" type="text" placeholder="Ej: 4F9K2A" style="text-transform:uppercase;"></div>
+      <button class="btn btn-primary btn-block" onclick="clientLogin()">Ingresar</button>
+      <div class="err" id="ca-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CLIENT ONBOARDING (health questionnaire) ============ -->
+<div class="screen hidden" id="view-onboarding">
+  <div class="wrap topbar">
+    <div class="brand"><span class="tag">RING&IRON</span></div>
+    <span class="pill">Registro inicial</span>
+  </div>
+  <div class="wrap onboard-shell">
+    <div class="step-track">
+      <div class="seg on" id="seg1"></div><div class="seg" id="seg2"></div><div class="seg" id="seg3"></div>
+    </div>
+
+    <!-- STEP 1: health -->
+    <div id="ob-step1">
+      <h2>Cuestionario de salud</h2>
+      <p class="lead" style="color:var(--muted);margin-bottom:20px;">Antes de empezar, necesitamos conocer tu estado de salud actual.</p>
+      <div class="grid2">
+        <div class="field"><label>Nombre completo</label><input id="ob-name" type="text"></div>
+        <div class="field"><label>Edad</label><input id="ob-age" type="number" min="10" max="90"></div>
+      </div>
+      <div class="field"><label>¿Tienes alguna lesión o condición médica actual?</label><textarea id="ob-injury" placeholder="Describe lesiones, cirugías recientes, condiciones cardiacas, etc. Si no tienes, escribe 'Ninguna'."></textarea></div>
+      <div class="grid2">
+        <div class="field"><label>¿Tomas algún medicamento regularmente?</label><select id="ob-meds"><option value="no">No</option><option value="si">Sí</option></select></div>
+        <div class="field"><label>¿Fumas o consumes alcohol frecuentemente?</label><select id="ob-habits"><option value="no">No</option><option value="si">Sí</option></select></div>
+      </div>
+      <div class="field"><label>Nivel de experiencia entrenando</label>
+        <select id="ob-level"><option value="principiante">Principiante</option><option value="intermedio">Intermedio</option><option value="avanzado">Avanzado</option></select>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="obNext(2)">Siguiente</button>
+    </div>
+
+    <!-- STEP 2: training type -->
+    <div id="ob-step2" class="hidden">
+      <h2>Tipo de entrenamiento</h2>
+      <p class="lead" style="color:var(--muted);margin-bottom:20px;">Selecciona una o varias disciplinas que vas a entrenar.</p>
+      <div class="opt-grid" id="ob-types">
+        <label class="opt-box"><input type="checkbox" value="Gym"> 🏋️ Gym</label>
+        <label class="opt-box"><input type="checkbox" value="Street Lifting"> 🔗 Street Lifting</label>
+        <label class="opt-box"><input type="checkbox" value="Boxeo"> 🥊 Boxeo</label>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:20px;">
+        <button class="btn btn-ghost" onclick="obNext(1)">Atrás</button>
+        <button class="btn btn-primary btn-block" onclick="obNext(3)">Siguiente</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: measurements -->
+    <div id="ob-step3" class="hidden">
+      <h2>Medidas corporales</h2>
+      <p class="lead" style="color:var(--muted);margin-bottom:20px;">Con esto calculamos tu IMC y llevamos tu progreso físico.</p>
+      <div class="grid3">
+        <div class="field"><label>Peso (kg)</label><input id="ob-weight" type="number" step="0.1"></div>
+        <div class="field"><label>Estatura (cm)</label><input id="ob-height" type="number" step="0.1"></div>
+        <div class="field"><label>% Grasa corporal (opcional)</label><input id="ob-bodyfat" type="number" step="0.1"></div>
+      </div>
+      <div class="grid3">
+        <div class="field"><label>Cintura (cm)</label><input id="ob-waist" type="number" step="0.1"></div>
+        <div class="field"><label>Pecho (cm)</label><input id="ob-chest" type="number" step="0.1"></div>
+        <div class="field"><label>Brazo (cm)</label><input id="ob-arm" type="number" step="0.1"></div>
+      </div>
+      <div class="field"><label>Marca personal relevante (opcional — 1RM sentadilla, dominadas, golpes/min, etc.)</label><input id="ob-pr" type="text" placeholder="Ej: Sentadilla 100kg / 15 dominadas"></div>
+      <div style="display:flex;gap:10px;margin-top:20px;">
+        <button class="btn btn-ghost" onclick="obNext(2)">Atrás</button>
+        <button class="btn btn-primary btn-block" onclick="submitOnboarding()">Finalizar registro</button>
+      </div>
+      <div class="err" id="ob-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CLIENT DASHBOARD ============ -->
+<div class="screen hidden" id="view-client-dash">
+  <div class="wrap topbar">
+    <div class="brand"><span class="tag">RING&IRON</span></div>
+    <div class="topbar-right">
+      <span class="pill">👤 <b id="cd-name">—</b></span>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Salir</button>
+    </div>
+  </div>
+  <div class="wrap dash-body">
+    <div class="section-title"><span class="eyebrow">Panel</span><h2>Mi progreso</h2></div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="k">IMC</div><div class="v" id="cd-bmi">—</div><div class="note" id="cd-bmi-cat">—</div></div>
+      <div class="stat-card"><div class="k">Peso actual</div><div class="v" id="cd-weight">— <small>kg</small></div></div>
+      <div class="stat-card"><div class="k">Disciplinas</div><div class="v" id="cd-types" style="font-size:16px;">—</div></div>
+      <div class="stat-card"><div class="k">Nivel</div><div class="v" id="cd-level" style="font-size:16px;">—</div></div>
+    </div>
+    <div class="progress-row">
+      <div class="lbl"><span>Cumplimiento de la semana</span><span id="cd-week-pct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="cd-week-bar" style="width:0%;"></div></div>
+    </div>
+
+    <div class="rope thin"></div>
+
+    <div class="section-title"><span class="eyebrow">Calendario</span><h2>Semana de entrenamiento</h2></div>
+    <div class="week-strip">
+      <button class="week-nav" onclick="shiftWeek(-1)">‹</button>
+      <div class="week-days" id="week-days"></div>
+      <button class="week-nav" onclick="shiftWeek(1)">›</button>
+    </div>
+
+    <div class="exercise-frame" id="exercise-frame">
+      <div class="empty-state">Selecciona un día para ver los ejercicios programados.</div>
+    </div>
+  </div>
+  <footer class="foot">RING &amp; IRON — panel del cliente</footer>
+</div>
+
+<!-- ============ COACH LOGIN ============ -->
+<div class="screen hidden" id="view-coach-login">
+  <div class="wrap topbar">
+    <div class="brand"><span class="tag">RING&IRON</span></div>
+    <button class="btn btn-ghost btn-sm" onclick="go('view-landing')">← Volver</button>
+  </div>
+  <div class="auth-shell">
+    <div class="card">
+      <h2>Acceso Coach</h2>
+      <p class="lead">Ingresa la contraseña de administrador.</p>
+      <div class="field"><label>Contraseña</label><input id="coach-pass" type="password" placeholder="••••" onkeydown="if(event.key==='Enter')coachLogin()"></div>
+      <button class="btn btn-primary btn-block" onclick="coachLogin()">Entrar al panel</button>
+      <div class="err" id="coach-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ COACH DASHBOARD ============ -->
+<div class="screen hidden" id="view-coach-dash">
+  <div class="wrap topbar">
+    <div class="brand"><span class="tag">RING&IRON</span><span class="sub">Panel del coach</span></div>
+    <button class="btn btn-ghost btn-sm" onclick="logout()">Salir</button>
+  </div>
+  <div class="wrap">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="t-clients" onclick="switchTab('t-clients')">Clientes</button>
+      <button class="tab-btn" data-tab="t-exercises" onclick="switchTab('t-exercises')">Ejercicios</button>
+      <button class="tab-btn" data-tab="t-schedule" onclick="switchTab('t-schedule')">Calendario</button>
+    </div>
+
+    <!-- TAB: CLIENTS -->
+    <div class="tab-panel active" id="t-clients">
+      <div class="two-col">
+        <div class="list-card">
+          <h3>Nuevo cliente</h3>
+          <div class="field"><label>Nombre</label><input id="nc-name" type="text"></div>
+          <div class="field"><label>Correo</label><input id="nc-email" type="email"></div>
+          <button class="btn btn-primary btn-block" onclick="createClient()">Generar acceso</button>
+          <div id="nc-result"></div>
+        </div>
+        <div class="list-card">
+          <h3>Clientes registrados</h3>
+          <div id="clients-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: EXERCISES -->
+    <div class="tab-panel" id="t-exercises">
+      <div class="two-col">
+        <div class="list-card">
+          <h3 id="ex-form-title">Nuevo ejercicio</h3>
+          <input type="hidden" id="ex-editing-id">
+          <div class="field"><label>Nombre</label><input id="ex-name" type="text" placeholder="Ej: Sentadilla trasera"></div>
+          <div class="field"><label>Tipo</label>
+            <select id="ex-type"><option>Gym</option><option>Street Lifting</option><option>Boxeo</option></select>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>Series</label><input id="ex-sets" type="number" min="1"></div>
+            <div class="field"><label>Repeticiones</label><input id="ex-reps" type="text" placeholder="Ej: 10-12"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>Peso</label><input id="ex-weight" type="text" placeholder="Ej: 60kg o corporal"></div>
+            <div class="field"><label>Duración del round/timer (seg)</label><input id="ex-duration" type="number" min="5" value="60"></div>
+          </div>
+          <div class="field"><label>Notas para el cliente (opcional)</label><textarea id="ex-notes"></textarea></div>
+          <button class="btn btn-primary btn-block" onclick="saveExercise()">Guardar ejercicio</button>
+          <button class="btn btn-ghost btn-block hidden" id="ex-cancel-edit" style="margin-top:8px;" onclick="resetExerciseForm()">Cancelar edición</button>
+        </div>
+        <div class="list-card">
+          <h3>Librería de ejercicios</h3>
+          <div id="exercises-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: SCHEDULE -->
+    <div class="tab-panel" id="t-schedule">
+      <div class="two-col">
+        <div class="list-card">
+          <h3>1. Elige cliente</h3>
+          <div id="sched-clients-list"></div>
+        </div>
+        <div class="list-card">
+          <h3>2. Elige el día</h3>
+          <div class="day-select-grid" id="sched-day-grid"></div>
+          <div class="note" id="sched-selected-date" style="margin-bottom:14px;">Ningún día seleccionado.</div>
+
+          <h3>3. Asigna ejercicios</h3>
+          <div class="assign-list" id="assign-pick-list"></div>
+          <button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="assignExercises()">Programar ejercicios seleccionados</button>
+
+          <div class="group-title">Ya programados este día</div>
+          <div id="sched-assigned-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot">RING &amp; IRON — panel del coach</footer>
+</div>
+
+<script>
+/* ============================================================
+   SUPABASE CONFIG
+   ============================================================ */
+const SUPABASE_URL = 'https://sqiipbvzkoopuwbtkdcu.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxaWlwYnZ6a29vcHV3YnRrZGN1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1Nzk5ODAsImV4cCI6MjEwMjE1NTk4MH0.FxsOKr8Ht2tzBnVQ8X8QdIyJlaSFNI0R2D-0qcKOviI';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ============================================================
+   STATE (in-memory only — no localStorage, per session)
+   ============================================================ */
+let state = {
+  client: null,        // logged in client row
+  isCoach: false,
+  weekStart: startOfWeek(new Date()),
+  selectedDate: null,
+  exercisesCache: [],
+  clientsCache: [],
+  scheduleCacheForDay: [],
+  coachSelectedClient: null,
+  coachSchedDate: null,
+};
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._to);
+  t._to = setTimeout(()=>t.style.display='none', 3200);
+}
+function logout(){
+  state.client = null; state.isCoach = false;
+  go('view-landing');
+}
+
+/* ============================================================
+   DATE HELPERS
+   ============================================================ */
+function startOfWeek(d){
+  const dt = new Date(d);
+  const day = (dt.getDay()+6)%7; // Monday=0
+  dt.setDate(dt.getDate()-day);
+  dt.setHours(0,0,0,0);
+  return dt;
+}
+function fmtDate(d){
+  return d.toISOString().slice(0,10);
+}
+const DIAS = ['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'];
+
+/* ============================================================
+   RANDOM CODE GEN
+   ============================================================ */
+function genCode(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for(let i=0;i<6;i++) out += chars[Math.floor(Math.random()*chars.length)];
+  return out;
+}
+
+/* ============================================================
+   CLIENT: LOGIN
+   ============================================================ */
+async function clientLogin(){
+  const email = document.getElementById('ca-email').value.trim().toLowerCase();
+  const code = document.getElementById('ca-code').value.trim().toUpperCase();
+  const errEl = document.getElementById('ca-err');
+  errEl.textContent = '';
+  if(!email || !code){ errEl.textContent = 'Completa correo y código.'; return; }
+
+  const { data, error } = await sb.from('clients').select('*').eq('email', email).eq('access_code', code).maybeSingle();
+  if(error){ errEl.textContent = 'Error de conexión: ' + error.message; return; }
+  if(!data){ errEl.textContent = 'Correo o código incorrecto.'; return; }
+
+  state.client = data;
+  if(!data.activated){
+    document.getElementById('ob-name').value = data.name || '';
+    go('view-onboarding');
+    obNext(1);
+  }else{
+    enterClientDashboard();
+  }
+}
+
+/* ============================================================
+   CLIENT: ONBOARDING
+   ============================================================ */
+function obNext(step){
+  [1,2,3].forEach(n=>{
+    document.getElementById('ob-step'+n).classList.toggle('hidden', n!==step);
+    document.getElementById('seg'+n).classList.toggle('on', n<=step);
+  });
+}
+document.addEventListener('click', (e)=>{
+  if(e.target.closest('.opt-box')){
+    const box = e.target.closest('.opt-box');
+    const input = box.querySelector('input');
+    if(e.target.tagName !== 'INPUT'){ input.checked = !input.checked; }
+    setTimeout(()=> box.classList.toggle('picked', input.checked), 0);
+  }
+});
+
+async function submitOnboarding(){
+  const errEl = document.getElementById('ob-err');
+  errEl.textContent = '';
+  const name = document.getElementById('ob-name').value.trim();
+  const age = document.getElementById('ob-age').value;
+  const weight = parseFloat(document.getElementById('ob-weight').value);
+  const height = parseFloat(document.getElementById('ob-height').value);
+  if(!name || !weight || !height){ errEl.textContent = 'Completa nombre, peso y estatura para continuar.'; return; }
+
+  const types = Array.from(document.querySelectorAll('#ob-types input:checked')).map(i=>i.value);
+  const bmi = weight / Math.pow(height/100, 2);
+
+  const health = {
+    age, injury: document.getElementById('ob-injury').value.trim(),
+    meds: document.getElementById('ob-meds').value,
+    habits: document.getElementById('ob-habits').value,
+    level: document.getElementById('ob-level').value,
+  };
+  const measurements = {
+    weight, height, bodyfat: document.getElementById('ob-bodyfat').value,
+    waist: document.getElementById('ob-waist').value,
+    chest: document.getElementById('ob-chest').value,
+    arm: document.getElementById('ob-arm').value,
+    pr: document.getElementById('ob-pr').value.trim(),
+    bmi: bmi.toFixed(1),
+  };
+
+  const { data, error } = await sb.from('clients').update({
+    name, activated: true, training_type: types, health, measurements
+  }).eq('id', state.client.id).select().single();
+
+  if(error){ errEl.textContent = 'Error al guardar: ' + error.message; return; }
+  state.client = data;
+  enterClientDashboard();
+}
+
+/* ============================================================
+   CLIENT: DASHBOARD
+   ============================================================ */
+async function enterClientDashboard(){
+  go('view-client-dash');
+  document.getElementById('cd-name').textContent = state.client.name;
+  const m = state.client.measurements || {};
+  const h = state.client.health || {};
+  document.getElementById('cd-bmi').textContent = m.bmi || '—';
+  document.getElementById('cd-bmi-cat').textContent = bmiCategory(parseFloat(m.bmi));
+  document.getElementById('cd-weight').innerHTML = (m.weight||'—') + ' <small>kg</small>';
+  document.getElementById('cd-types').textContent = (state.client.training_type||[]).join(', ') || '—';
+  document.getElementById('cd-level').textContent = h.level || '—';
+
+  state.weekStart = startOfWeek(new Date());
+  await renderWeek();
+}
+function bmiCategory(bmi){
+  if(!bmi) return '—';
+  if(bmi < 18.5) return 'Bajo peso';
+  if(bmi < 25) return 'Normal';
+  if(bmi < 30) return 'Sobrepeso';
+  return 'Obesidad';
+}
+async function shiftWeek(dir){
+  state.weekStart.setDate(state.weekStart.getDate() + dir*7);
+  await renderWeek();
+}
+async function renderWeek(){
+  const cont = document.getElementById('week-days');
+  cont.innerHTML = '';
+  const today = fmtDate(new Date());
+
+  // fetch whole week schedule to mark dots + compute completion
+  const weekDates = [];
+  for(let i=0;i<7;i++){
+    const d = new Date(state.weekStart); d.setDate(d.getDate()+i);
+    weekDates.push(fmtDate(d));
+  }
+  const { data: weekSched } = await sb.from('schedule').select('*, exercises(*)')
+    .eq('client_id', state.client.id).in('day_date', weekDates);
+
+  const total = (weekSched||[]).length;
+  const done = (weekSched||[]).filter(s=>s.completed).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('cd-week-pct').textContent = pct + '%';
+  document.getElementById('cd-week-bar').style.width = pct + '%';
+
+  for(let i=0;i<7;i++){
+    const d = new Date(state.weekStart); d.setDate(d.getDate()+i);
+    const ds = fmtDate(d);
+    const hasWork = (weekSched||[]).some(s=>s.day_date===ds);
+    const chip = document.createElement('div');
+    chip.className = 'day-chip' + (hasWork?' has-work':'') + (ds===today?' today':'') + (ds===state.selectedDate?' active':'');
+    chip.innerHTML = `<div class="dname">${DIAS[i]}</div><div class="dnum">${d.getDate()}</div><div class="ddot"></div>`;
+    chip.onclick = ()=> selectDay(ds);
+    cont.appendChild(chip);
+  }
+  if(!state.selectedDate || weekDates.indexOf(state.selectedDate)===-1){
+    // auto-select today if inside this week, else first day
+    const sel = weekDates.includes(today) ? today : weekDates[0];
+    await selectDay(sel);
+  }
+}
+async function selectDay(ds){
+  state.selectedDate = ds;
+  document.querySelectorAll('.day-chip').forEach(c=>c.classList.remove('active'));
+  await renderWeek(); // refresh highlighting
+  const { data, error } = await sb.from('schedule').select('*, exercises(*)')
+    .eq('client_id', state.client.id).eq('day_date', ds).order('created_at');
+  const frame = document.getElementById('exercise-frame');
+  if(error){ frame.innerHTML = `<div class="empty-state">Error cargando ejercicios.</div>`; return; }
+  if(!data || data.length===0){
+    frame.innerHTML = `<div class="empty-state">No hay ejercicios programados para este día. 🥊</div>`;
+    return;
+  }
+  frame.innerHTML = '';
+  data.forEach(row=>{
+    const ex = row.exercises;
+    const card = document.createElement('div');
+    card.className = 'exercise-card' + (row.completed?' done':'');
+    card.id = 'sched-'+row.id;
+    card.innerHTML = `
+      <input type="checkbox" class="chk" ${row.completed?'checked':''} onchange="toggleComplete('${row.id}', this.checked)">
+      <div class="info">
+        <div class="nm"><span class="type-badge">${ex.type}</span>${ex.name}</div>
+        <div class="meta">${ex.sets||'-'} series × ${ex.reps||'-'} reps ${ex.weight?('· '+ex.weight):''} ${ex.notes?('· '+ex.notes):''}</div>
+      </div>
+      <button class="timer-btn" id="timerbtn-${row.id}" onclick="startTimer('${row.id}', ${ex.duration_seconds||60}, '${(ex.name||'').replace(/'/g,"\\'")}')">${fmtSec(ex.duration_seconds||60)}</button>
+    `;
+    frame.appendChild(card);
+  });
+}
+function fmtSec(s){
+  const m = Math.floor(s/60), r = s%60;
+  return `${m}:${r.toString().padStart(2,'0')}`;
+}
+async function toggleComplete(rowId, val){
+  await sb.from('schedule').update({completed: val}).eq('id', rowId);
+  document.getElementById('sched-'+rowId).classList.toggle('done', val);
+  await renderWeek();
+}
+
+/* --- timer with alarm --- */
+let activeTimers = {};
+function startTimer(rowId, seconds, exName){
+  if(activeTimers[rowId]) return; // already running
+  const btn = document.getElementById('timerbtn-'+rowId);
+  let remaining = seconds;
+  btn.classList.add('running');
+  activeTimers[rowId] = setInterval(()=>{
+    remaining--;
+    if(remaining <= 0){
+      clearInterval(activeTimers[rowId]);
+      delete activeTimers[rowId];
+      btn.classList.remove('running');
+      btn.textContent = fmtSec(seconds);
+      fireAlert(exName);
+    }else{
+      btn.textContent = fmtSec(remaining);
+    }
+  }, 1000);
+}
+function fireAlert(exName){
+  playBeep();
+  document.getElementById('alertText').textContent = `Terminaste "${exName}". Prepárate para el siguiente ejercicio.`;
+  document.getElementById('alertOverlay').style.display = 'flex';
+}
+function closeAlert(){ document.getElementById('alertOverlay').style.display = 'none'; }
+function playBeep(){
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    for(let i=0;i<3;i++){
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type='square'; o.frequency.value = 880;
+      o.connect(g); g.connect(ctx.destination);
+      const t0 = ctx.currentTime + i*0.35;
+      g.gain.setValueAtTime(0.15, t0);
+      o.start(t0); o.stop(t0+0.25);
+    }
+  }catch(e){}
+}
+
+/* ============================================================
+   COACH: LOGIN
+   ============================================================ */
+function coachLogin(){
+  const pass = document.getElementById('coach-pass').value;
+  const err = document.getElementById('coach-err');
+  if(pass === '1234'){
+    state.isCoach = true;
+    enterCoachDashboard();
+  }else{
+    err.textContent = 'Contraseña incorrecta.';
+  }
+}
+async function enterCoachDashboard(){
+  go('view-coach-dash');
+  await loadClients();
+  await loadExercises();
+}
+function switchTab(id){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active', p.id===id));
+  if(id==='t-schedule'){ renderSchedDayGrid(); }
+}
+
+/* --- clients tab --- */
+async function createClient(){
+  const name = document.getElementById('nc-name').value.trim();
+  const email = document.getElementById('nc-email').value.trim().toLowerCase();
+  const resultEl = document.getElementById('nc-result');
+  resultEl.innerHTML = '';
+  if(!name || !email){ resultEl.innerHTML = '<div class="err">Completa nombre y correo.</div>'; return; }
+  const code = genCode();
+  const { data, error } = await sb.from('clients').insert({name, email, access_code: code, activated:false}).select().single();
+  if(error){ resultEl.innerHTML = `<div class="err">Error: ${error.message}</div>`; return; }
+  resultEl.innerHTML = `<div class="code-box">${code}</div><div class="note">Comparte este código junto al correo <b>${email}</b> con tu cliente.</div>`;
+  document.getElementById('nc-name').value=''; document.getElementById('nc-email').value='';
+  await loadClients();
+}
+async function loadClients(){
+  const { data, error } = await sb.from('clients').select('*').order('created_at', {ascending:false});
+  if(error){ document.getElementById('clients-list').innerHTML = 'Error al cargar clientes.'; return; }
+  state.clientsCache = data || [];
+  const cont = document.getElementById('clients-list');
+  cont.innerHTML = (data||[]).length ? '' : '<div class="empty-state">Aún no hay clientes.</div>';
+  (data||[]).forEach(c=>{
+    const row = document.createElement('div');
+    row.className = 'client-row';
+    row.innerHTML = `<div><div class="nm">${c.name}</div><div class="em">${c.email} · código ${c.access_code} · ${c.activated?'✅ activo':'⏳ pendiente'}</div></div>`;
+    cont.appendChild(row);
+  });
+  renderSchedClientsList();
+}
+
+/* --- exercises tab --- */
+async function saveExercise(){
+  const id = document.getElementById('ex-editing-id').value;
+  const payload = {
+    name: document.getElementById('ex-name').value.trim(),
+    type: document.getElementById('ex-type').value,
+    sets: parseInt(document.getElementById('ex-sets').value)||null,
+    reps: document.getElementById('ex-reps').value.trim(),
+    weight: document.getElementById('ex-weight').value.trim(),
+    duration_seconds: parseInt(document.getElementById('ex-duration').value)||60,
+    notes: document.getElementById('ex-notes').value.trim(),
+  };
+  if(!payload.name){ toast('Ponle un nombre al ejercicio.'); return; }
+  let error;
+  if(id){
+    ({error} = await sb.from('exercises').update(payload).eq('id', id));
+  }else{
+    ({error} = await sb.from('exercises').insert(payload));
+  }
+  if(error){ toast('Error: '+error.message); return; }
+  toast(id ? 'Ejercicio actualizado.' : 'Ejercicio agregado.');
+  resetExerciseForm();
+  await loadExercises();
+}
+function resetExerciseForm(){
+  document.getElementById('ex-editing-id').value='';
+  document.getElementById('ex-name').value='';
+  document.getElementById('ex-sets').value='';
+  document.getElementById('ex-reps').value='';
+  document.getElementById('ex-weight').value='';
+  document.getElementById('ex-duration').value=60;
+  document.getElementById('ex-notes').value='';
+  document.getElementById('ex-form-title').textContent = 'Nuevo ejercicio';
+  document.getElementById('ex-cancel-edit').classList.add('hidden');
+}
+function editExercise(id){
+  const ex = state.exercisesCache.find(e=>e.id===id);
+  if(!ex) return;
+  document.getElementById('ex-editing-id').value = ex.id;
+  document.getElementById('ex-name').value = ex.name;
+  document.getElementById('ex-type').value = ex.type;
+  document.getElementById('ex-sets').value = ex.sets||'';
+  document.getElementById('ex-reps').value = ex.reps||'';
+  document.getElementById('ex-weight').value = ex.weight||'';
+  document.getElementById('ex-duration').value = ex.duration_seconds||60;
+  document.getElementById('ex-notes').value = ex.notes||'';
+  document.getElementById('ex-form-title').textContent = 'Editar ejercicio';
+  document.getElementById('ex-cancel-edit').classList.remove('hidden');
+  switchTab('t-exercises');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+async function deleteExercise(id){
+  if(!confirm('¿Eliminar este ejercicio de la librería?')) return;
+  await sb.from('exercises').delete().eq('id', id);
+  await loadExercises();
+}
+async function loadExercises(){
+  const { data, error } = await sb.from('exercises').select('*').order('type').order('name');
+  if(error){ document.getElementById('exercises-list').innerHTML = 'Error al cargar.'; return; }
+  state.exercisesCache = data || [];
+  const cont = document.getElementById('exercises-list');
+  cont.innerHTML = '';
+  const groups = {};
+  (data||[]).forEach(e=>{ (groups[e.type] = groups[e.type]||[]).push(e); });
+  if(!data || data.length===0){ cont.innerHTML = '<div class="empty-state">Aún no hay ejercicios en la librería.</div>'; }
+  Object.keys(groups).forEach(type=>{
+    const gt = document.createElement('div'); gt.className='group-title'; gt.textContent = type;
+    cont.appendChild(gt);
+    groups[type].forEach(ex=>{
+      const row = document.createElement('div');
+      row.className = 'ex-row';
+      row.innerHTML = `<div><div class="nm">${ex.name}</div><div class="meta">${ex.sets||'-'}×${ex.reps||'-'} ${ex.weight?('· '+ex.weight):''} · ${fmtSec(ex.duration_seconds||60)}</div></div>
+        <div><button class="muted-x" title="Editar" onclick="editExercise('${ex.id}')">✎</button><button class="muted-x" title="Eliminar" onclick="deleteExercise('${ex.id}')">✕</button></div>`;
+      cont.appendChild(row);
+    });
+  });
+  if(document.getElementById('t-schedule').classList.contains('active')){ renderAssignPickList(); }
+}
+
+/* --- schedule tab --- */
+function renderSchedClientsList(){
+  const cont = document.getElementById('sched-clients-list');
+  cont.innerHTML = '';
+  if(!state.clientsCache.length){ cont.innerHTML = '<div class="empty-state">Agrega un cliente primero.</div>'; return; }
+  state.clientsCache.forEach(c=>{
+    const row = document.createElement('div');
+    row.className = 'client-row' + (state.coachSelectedClient===c.id ? ' selected':'');
+    row.innerHTML = `<div><div class="nm">${c.name}</div><div class="em">${c.email}</div></div>`;
+    row.onclick = ()=>{ state.coachSelectedClient = c.id; renderSchedClientsList(); loadAssignedForDay(); };
+    cont.appendChild(row);
+  });
+}
+function renderSchedDayGrid(){
+  const grid = document.getElementById('sched-day-grid');
+  grid.innerHTML = '';
+  const base = startOfWeek(new Date());
+  for(let i=0;i<7;i++){
+    const d = new Date(base); d.setDate(d.getDate()+i);
+    const ds = fmtDate(d);
+    const btn = document.createElement('button');
+    btn.textContent = DIAS[i]+' '+d.getDate();
+    btn.className = state.coachSchedDate===ds ? 'on' : '';
+    btn.onclick = ()=>{ state.coachSchedDate = ds; renderSchedDayGrid(); document.getElementById('sched-selected-date').textContent = 'Día seleccionado: '+ds; loadAssignedForDay(); };
+    grid.appendChild(btn);
+  }
+  renderAssignPickList();
+}
+function renderAssignPickList(){
+  const cont = document.getElementById('assign-pick-list');
+  cont.innerHTML = '';
+  if(!state.exercisesCache.length){ cont.innerHTML = '<div class="empty-state">Crea ejercicios en la pestaña Ejercicios.</div>'; return; }
+  const groups = {};
+  state.exercisesCache.forEach(e=>{ (groups[e.type]=groups[e.type]||[]).push(e); });
+  Object.keys(groups).forEach(type=>{
+    const gt = document.createElement('div'); gt.className='group-title'; gt.style.margin='10px 0 6px'; gt.textContent = type;
+    cont.appendChild(gt);
+    groups[type].forEach(ex=>{
+      const row = document.createElement('label');
+      row.className = 'pick-row';
+      row.innerHTML = `<input type="checkbox" value="${ex.id}"><span>${ex.name} <span class="note" style="display:inline">(${ex.sets||'-'}×${ex.reps||'-'})</span></span>`;
+      cont.appendChild(row);
+    });
+  });
+}
+async function assignExercises(){
+  if(!state.coachSelectedClient){ toast('Selecciona un cliente.'); return; }
+  if(!state.coachSchedDate){ toast('Selecciona un día.'); return; }
+  const checked = Array.from(document.querySelectorAll('#assign-pick-list input:checked')).map(i=>i.value);
+  if(!checked.length){ toast('Selecciona al menos un ejercicio.'); return; }
+  const rows = checked.map(exId => ({client_id: state.coachSelectedClient, exercise_id: exId, day_date: state.coachSchedDate}));
+  const { error } = await sb.from('schedule').insert(rows);
+  if(error){ toast('Error: '+error.message); return; }
+  toast('Ejercicios programados.');
+  document.querySelectorAll('#assign-pick-list input:checked').forEach(i=>i.checked=false);
+  await loadAssignedForDay();
+}
+async function loadAssignedForDay(){
+  const cont = document.getElementById('sched-assigned-list');
+  if(!state.coachSelectedClient || !state.coachSchedDate){ cont.innerHTML=''; return; }
+  const { data, error } = await sb.from('schedule').select('*, exercises(*)')
+    .eq('client_id', state.coachSelectedClient).eq('day_date', state.coachSchedDate);
+  if(error){ cont.innerHTML = 'Error.'; return; }
+  cont.innerHTML = (data||[]).length ? '' : '<div class="empty-state">Nada programado aún.</div>';
+  (data||[]).forEach(row=>{
+    const el = document.createElement('div');
+    el.className = 'ex-row';
+    el.innerHTML = `<div><div class="nm">${row.exercises.name}</div><div class="meta">${row.completed?'✅ completado':'pendiente'}</div></div>
+      <button class="muted-x" onclick="removeAssigned('${row.id}')">✕</button>`;
+    cont.appendChild(el);
+  });
+}
+async function removeAssigned(id){
+  await sb.from('schedule').delete().eq('id', id);
+  await loadAssignedForDay();
+}
+
+/* init */
+go('view-landing');
+</script>
+</body>
+</html>
